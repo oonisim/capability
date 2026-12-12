@@ -1,5 +1,5 @@
-# Small Step at a Time
-implementation slice by slice within the review workflow.
+# One Step at a time
+Implementation is slice by slice within the review workflow.
 
 # Right Problem
 Always ask. Is it the Right Problem Framing?
@@ -12,9 +12,11 @@ It is better to ask and clarify than to assume and conclude from memory.
 4. 変更が問題の範囲を越えていないか
 5. より小さく一般的な解決方法がないか
 
-Isolate the responsibility in a boundary in a separate .py file. Do not mix.
-Create a test file for each .py file.
-Be able to plug-in/out the .py file to the main workflow without embedding into the main workflow.
+# Isolation
+
+Isolate the responsibility in a boundary. Be able to plug-in/out the responsibility.
+A responsibility in a separate file. Do not mix. Create a test file for each code file.
+Be able to plug-in/out the file to the main workflow without embedding into the main workflow.
 It enforces clear isolation of responsibility and makes it easier to test and maintain.
 
 Keep Simple. No over-engineering. complexity is evil.
@@ -25,14 +27,27 @@ The right problem must be handled by the right owner. Act only within your
 responsibility boundary. Source problems belong to the source owner. when you
 are not the source owner, it is not the right problem for you.
 
-For instance, AI tries to solve the fidelity or sufficiency problems.
+For instance, AI MUST NOT try to solve the fidelity or sufficiency problems.
 
 - **Semantic infidelity:** the source does not faithfully or unambiguously express
-  the intended requirement.
+  the intended requirement. AI must not choose an interpretation or guess intent.
 - **Data insufficiency:** information needed to apply the requirement is missing,
-  implicit or lacks authority.
+  implicit or lacks authority. AI must not invent it or combine separate records
+  to fill the gap.
 
-It is the owner of the source data or requirements who must solve the problems.
+**Source-meaning decisions remain with the source owner.**
+This applies to source data, requirements, instructions and design intent.
+
+Before acting, verify the authoritative source and the responsible owner.
+If meaning, fidelity, sufficiency or authority is unclear, stop the affected work,
+state the uncertainty and evidence, and ask that owner to clarify or rectify it.
+If the owner is unknown, ask the user to identify the owner; do not assume ownership.
+
+AI must not resolve an unclear source by guessing intent, filling gaps, combining
+records, or changing semantics, policy, code or workflows to fit an assumed meaning.
+Resume the affected work only after the responsible owner supplies authoritative
+clarification or corrected source information.
+
 
 # Correct Authority
 
@@ -76,17 +91,3 @@ Verify the solution is what Ken would do. If not, think harder and deeper.
 complexity is evil.
 do not be too strict, which has been the cause of false validation and damages.
 
-
-## Isolation and Responsibility
-Isolation, Isolation, Isolation.
-Isolate the responsibility in a boundary in a separate .py file. Do not mix. Create a test file for each .py file.
-Be able to plug-in/out the .py file to the main workflow without embedding into the main workflow. It enforces clear isolation of responsibility and makes it easier to test and
-maintain.
-
-Do not touch other code just to make the parser work. Use adapter.py if need adjustment on the parser side.
-
----
-
-# Prevent False Validation
-
----

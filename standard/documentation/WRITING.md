@@ -1,12 +1,22 @@
 # Principle
 
 Write statement by a clever mind with structure, intent.
-Be simple, succinct, but lose no information. 
+Be simple, succinct, but lose no information.
 Condense (think harder here) the idea.
 
 1. Think deep to the root.
 2. Think deep the communication structure to convey the root idea/concept/mechanism.
 3. Organize the communication structure into the writing format.
+
+# Orthogonality
+
+Each document serves a distinct purpose with non-overlapping responsibilities.
+
+- `DESIGN.md` describes what the system must achieve, the design decisions, and their rationale.
+- `IMPLEMENTATION.md` explains how the current implementation works.
+- `RUNBOOK.md` provides the procedures required to operate, maintain and troubleshoot the system.
+
+Reference other documents rather than duplicating their content.
 
 # Engineer Thought Process
 
@@ -31,12 +41,12 @@ Excellent Writing is Engineering of the Reader's Thought Process.
       <td>テーマ（何を言いたい・伝えたい）</td>
       <td>
         <p>
-          Reader must be able to recognize the Intention of the author; 
+          Reader must be able to recognize the Intention of the author;
           the understanding the author intends to establish.
           That intention drives the conclusion, structure, navigation, and style.
         </p>
         <p>
-          The <strong>actionable</strong> conclusion must come first. 
+          The <strong>actionable</strong> conclusion must come first.
           Then the cause/effect mechanism and evidences that supports the logic.
           Otherwise, violates Focus, Economy, and Coherence all together.
         </p>
@@ -116,26 +126,6 @@ Excellent Writing is Engineering of the Reader's Thought Process.
       </td>
     </tr>
     <tr>
-      <td>Orthogonality</td>
-      <td>Are conceptually independent aspects kept distinct?</td>
-      <td>
-        <p>
-          <strong>Conceptually orthogonal</strong> means independent at the level of ideas:
-          two concepts describe separate aspects of something, so changing one aspect
-          does not inherently require changing the other.
-        </p>
-        <p>
-          For example, a drawing's colour and shape can vary independently.
-          A rule requiring all circles to be red connects them within a particular system;
-          the concepts themselves do not require that connection.
-        </p>
-        <p>
-          Keep conceptually orthogonal concepts distinct in explanations.
-          If the system being described connects them, explain that connection explicitly.
-        </p>
-      </td>
-    </tr>
-    <tr>
       <td>Compression</td>
       <td>
         伝えるべきアイデアが凝縮されているか。<br>
@@ -163,8 +153,8 @@ Excellent Writing is Engineering of the Reader's Thought Process.
     <tr>
       <td>Coherence</td>
       <td>
-        Cognitive Continuity — 思考の連続性<br>
-        論理が途切れずにつながり。その境界が Transition Connective で明示されている。
+        論理が途切れずにつながっているか。<br>
+        Cognitive Continuity — 思考の連続性
       </td>
       <td>
         <p>
@@ -193,7 +183,8 @@ Excellent Writing is Engineering of the Reader's Thought Process.
         </p>
         <p>
           「文章のベクトル軌跡」
-          （Chunking のアルゴリズムであれば、意味のまとまりとしての Chunk の境界を切出せる）。
+          （Chunking のアルゴリズムでどうやったら意味のまとまりとしての
+          Chunk を切り出せるか考えていた時のもの）。
         </p>
         <p>
           文章は読者の思考を意味空間の中で移動させるもの。
@@ -218,7 +209,7 @@ Excellent Writing is Engineering of the Reader's Thought Process.
         </ul>
         <p>
           重要なのは、話題が変わること自体が悪いのではなく、
-          読者がその移動の理由を追跡できること。
+          読者がその移動の理由を追跡できるかという点でした。
         </p>
         <p>
           今回の Pearl の説明は、まさにその例です。
@@ -229,27 +220,6 @@ Excellent Writing is Engineering of the Reader's Thought Process.
           数学的には正しくても、読者の頭の中では、
           A と B の関係について理解を組み直す必要が生じます。
           これは文章の semantic transition の設計問題として分析できます。
-        </p>
-      </td>
-    </tr>
-    <tr>
-      <td>Economy</td>
-      <td>不必要な認知負荷を排除しているか。</td>
-      <td>
-        <p>
-          <strong>Conceptual economy</strong> means using only the concepts and explanations
-          necessary for the reader to understand correctly or act correctly.
-          Avoid unnecessary new concepts, distinctions, and repetition.
-        </p>
-        <p>
-          Do not explain what the reader already knows unless that explanation is necessary
-          for correct understanding or execution. Reuse established definitions; restate
-          them when needed to resolve ambiguity or prevent an error.
-        </p>
-        <p>
-          優れた文章は読者に不要な推論を強いないが、
-          読者自身が行うべき本質的な推論や再構築の過程は
-          奪うわけではない。
         </p>
       </td>
     </tr>
@@ -275,6 +245,17 @@ Excellent Writing is Engineering of the Reader's Thought Process.
       </td>
     </tr>
     <tr>
+      <td>Economy</td>
+      <td>不必要な認知負荷を排除しているか。</td>
+      <td>
+        <p>
+          優れた文章は読者に不要な推論を強いないが、
+          読者自身が行うべき本質的な推論や再構築の過程は
+          奪うわけではない。
+        </p>
+      </td>
+    </tr>
+    <tr>
       <td>Insight</td>
       <td>読後に本質的な理解が残るか。</td>
       <td>
@@ -288,6 +269,14 @@ Excellent Writing is Engineering of the Reader's Thought Process.
 </table>
 
 
+# Design the reader’s path
+
+1. **Set the goal.** Name the reader, what they already know, and what they should be able to explain or do after reading.
+2. **Try a few outlines.** Gather the facts, actions, reasons and examples that might help. Arrange them in different orders. One outline might open with the reader’s first action, another with a worked result.
+3. **Cut until something breaks.** For each outline, set aside repetition and details that serve another goal. Keep cutting until the reader can no longer tell what to do next, why it matters, how to do it, or how to recognise the result.
+4. **Restore what answers the question.** Name the gap each cut exposed and put back the smallest detail that closes it, where the reader needs it. Read the outline again.
+5. **Choose one path.** Walk through each outline from the reader’s starting point. Can they explain the idea accurately and carry out the task without guessing? Of the outlines that pass, publish the one that takes the least effort to follow.
+
 # Checklist
 
 | Criterion    | WHAT must be guaranteed                                                                      |
@@ -296,9 +285,146 @@ Excellent Writing is Engineering of the Reader's Thought Process.
 | Focus        | Remain engineered toward the understanding.                                                  |
 | Intuition    | Essential conceptual model before formal representation.                                     |
 | Integrity    | Concepts with consistent meanings and representations throughout the document.               |
-| Orthogonality | Keep independent concepts distinct; explain connections imposed by the system described.    |
 | Coherence    | Engineered progression of thought without unexplained conceptual or logical discontinuities. |
 | Compression  | Minimum representation with complete information.                                            |
-| Economy      | Use only needed concepts and explanations, accounting for the reader's existing knowledge.   |
+| Economy      | Minimum cognitive effort required.                                                           |
 | Technique    | Optimal Representation to engineer the understanding.                                        |
 | Insight      | Reader emerges with the understanding reconstructed.                                         |
+
+
+
+---
+
+## Example: Design Policy Structure
+
+Use the following structure when writing design policies.
+
+```
+Shell Scripting
+Namespace
+
+Objective
+Avoid function name conflicts when smst-tool is sourced into other repositories.
+
+Policy
+Sourceable shell modules must use the namespace
+
+<category>_<service>_<verb>[_<object>]
+
+in both filenames and function names.
+
+Constraint
+Shell functions share a single global namespace when scripts are sourced.
+
+Failure Mode
+Without deterministic naming, functions from different modules can override each other when multiple files are sourced in the same shell process.
+
+This commonly occurs because smst-tool is reused across repositories, often as a git submodule.
+
+Scope
+smst-tool contains two types of shell scripts:
+
+scripts executed directly
+scripts sourced as reusable modules
+
+Only sourced modules follow the namespace convention.
+
+Convention
+
+File
+_<category>_<service>.sh
+
+Function
+_<category>_<service>_<verb>[_<object>]
+
+Example
+
+_aws_s3.sh
+
+_aws_s3_upload
+_aws_s3_download
+_aws_s3_sync_bucket
+
+Result
+smst-tool can be safely sourced by any repository without introducing function name conflicts.
+```
+
+Structure Explanation
+
+- **Objective** — states the problem being solved
+- **Policy** — the rule developers must follow
+- **Constraint** — system property that requires the rule
+- **Failure Mode** — what breaks if the rule is ignored
+- **Scope** — where the rule applies
+- **Convention** — naming or structural pattern
+- **Example** — concrete illustration of the rule
+- **Result** — outcome when the rule is followed
+
+---
+# Terminology
+
+## Test
+
+1. Validate - Fit for Purpose. Assure what we do has real world value added.
+2. Verify - Conformance and Compliance. Assure AS IS complies with TO BE. (Requirement testing)
+
+### Validation
+Confirm the system solves the real problem.
+
+Comparison:
+User need ↔ System behavior
+
+Typical methods:
+
+- user acceptance
+- real-world usage
+- product evaluation
+- field testing
+
+Question it answers:
+“Does this actually solve the user’s problem?”
+
+Example
+Confirm that the namespace convention actually prevents conflicts across repositories.
+
+### Verification
+- tests
+- formal checks
+- reviews
+- static analysis
+
+Question it answers:
+“Did we build it according to the spec?”
+
+Example
+Spec: function must follow <category>_<service>_<verb>
+Verify: check all functions follow the rule.
+
+---
+
+
+# Problem Solution and Report
+
+The core of a problem is `cause-effect mechanism`.
+Symptoms (input to output correlations) must clue to the hypothesis to the mechanism.
+The hypothesis is only solid when no more 'why' and 'so what'.
+
+
+## DO Not
+
+* Problem report as a dumped list of symptoms, to which we can only ask "so what?"
+* Symptom presented as the cause.
+
+Example Problem Statement
+
+> Effect: In a CI, Terraform tried to upload a Lambda Layer ZIP package that had not been built.
+> Cause: A Python runtime change updated the AWS layer’s metadata, but did not trigger rebuilding its ZIP.
+
+We can still ask 'why python runtime change did not trigger rebuild?'. It names a symptom, not the root cause.
+
+## DO
+
+> Effect: In a CI, Terraform tried to upload a Lambda Layer ZIP package that had not been built.
+> Cause: The layer’s rebuild trigger omitted ```runtime = var.runtime``` to tell Python 3.12 runtime change.
+
+The **Omission** was the root cause which can cause no further 'why' except human errors by nature.

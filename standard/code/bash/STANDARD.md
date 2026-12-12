@@ -1,11 +1,53 @@
 # Bash Function Implementation Knowledge
 
 This document defines the **standard rules for implementing reusable Bash
-functions**. The goal is to ensure that all utility functions are predictable, 
+functions**. The goal is to ensure that all utility functions are predictable,
 composable, testable, and safe to reuse across scripts.
 
 ## Core Principles
 
+1. **Code tells a Story**
+    - Every executed script must implement all steps as pure functions.
+    - A blocks including `main()` calls them in sequence -- it reads like a story of what the script does.
+    - Function names must describe the action they perform (verb-noun form).
+    - A reader must understand the full script intent by reading only the block.
+    - No inline logic in `main()` -- only function calls and `main "$@"` at the end.
+
+   Example:
+    ```bash
+    main() {
+        parse_arguments "$@"
+        print_run_banner
+        discover_agent_ec2_instance
+        fetch_tls_secret_arn_from_ssm
+        handle_dry_run_preview
+        build_remote_certificate_refresh_script
+        send_certificate_refresh_command_via_ssm
+        wait_for_ssm_command_to_complete
+    }
+    main "$@"
+    ```
+
+2.  **Coherent**
+    - Over 25 uncommented lines can signal unfocused logic.
+    - Extract each distinct responsibility into its own function of 25 lines or fewer.
+
+3. **Informative**
+    - Have block/function comments what they do clearly but succinct.
+    - Developers must not spend time to reverse-engineer what codes do.
+
+4. **Proportional**
+    - A small function must stay small.
+    - Do not turn one narrow requirement into many functions, large wrappers,
+      or broad abstractions unless the extra structure clearly reduces real
+      risk or repeated complexity.
+    - Prefer the simplest readable script that solves the current problem.
+
+5. **Robust**
+    - 100% pass Shellcheck
+
+
+## Mandatory Rules
 1. **Pure Functions**
     - Functions should avoid modifying global state.
     - All configuration should be passed via arguments.
@@ -16,46 +58,35 @@ composable, testable, and safe to reuse across scripts.
     - Avoid reading environment variables unless explicitly documented.
 
 3. **Deterministic Output**
-    - Return values should be communicated via **exit codes**.
-    - Output to stdout should be minimal or explicitly documented.
+    - Use **exit codes** for execution status, stdout for result data, and
+      stderr for diagnostics. Keep stdout minimal or document its format.
 
 4. **No Side Effects**
-    - Functions should not modify global variables.
     - Functions should not change directories.
     - Functions should not export environment variables.
 
-5. **Fast Failure**
+5. **Safe**
+    - Confirm the user upon any destructive actions to get the yes/no input.
+
+6. **Secure**
+    - Variable to hold sensitive information must be cleared after use, e.g. unset.
+    - Consider injection attacks and verify the input is limited to specific formats or length and not executable.
+
+7. **Fast Failure**
     - Validate inputs early.
     - Return non‑zero on invalid arguments.
 
-6. **Reusable by Design**
-    - Avoid repository‑specific paths.
-    - Prefer dependency injection via arguments.
-
-7. **Meaningful Code Block no more 25 lines without Comment.
-    - If a block of code spans more than 25 lines (without comment), split into functions.
-    - Wrap a long line at the meaningful places to wrap around.
-
-8. **Informative Comments**
-    - Have block/function comments what they do clearly but succinct.
-    - Developers must not spend time to reverse-engineer what codes do.
-
-9. **ATOMIC Guard**
+8. **ATOMIC Guard**
     - An atomic sequence of work must be guarded from TERM, INT signals.
       (For instance, mktemp and do work in the mktemp and delete the temp should not be aborted by INT or TERM)
 
-10. **Secure**
-- Variable to hold sensitive information must be cleared after use, e.g. unset.
-- Consider injection attacks and verify the input is limited to specific formats or length and not executable.
+9. **Keep external programs external.**
+    - An external program’s implementation belongs in its own source file.
+    - The shell script invokes it through a stable interface so the program can change independently.
 
-11. **Safe**
-- Confirm the user upon any destructive actions to get the yes/no input.
-
-12. **Shellcheck**
-- 100% pass Shellcheck
-
-13. **Watch-Outs**
-- || true hiding true errors and continue as if no error (meant to coexist with set -e but side effect)
+10. **Eliminate Anti Patterns**
+    - Handle expected failures explicitly. Avoid `|| true` where it would
+      hide an unexpected failure.
 
 ---
 
@@ -72,7 +103,7 @@ same shell session.
 |------------------|------------------|----------------------------|---------------------------------------|
 | EC2              | `_aws_ec2_`      | `_aws_ec2.sh`              | `_aws_ec2_get_lifecycle_state`        |
 | SSM              | `_aws_ssm_`      | `_aws_ssm.sh`              | `_aws_ssm_command_run`                |
-| Secrets Manager  | `_aws_sm_`       | `_aws_sm_rotate_secret.sh` | `_aws_sm_read_secret`, `_sm_rotate`   |
+| Secrets Manager  | `_aws_sm_`       | `_aws_sm_rotate_secret.sh` | `_aws_sm_read_secret`, `_aws_sm_rotate_secret` |
 | S3               | `_aws_s3_`       | `_aws_s3_common.sh`        | `_aws_s3_bucket_exists`               |
 | Bedrock          | `_aws_bedrock_`  | `_aws_bedrock_api.sh`      | `_aws_bedrock_get_apikey`             |
 | Session mgmt     | `_aws_session_`  | `_aws_session_utility.sh`  | `_aws_session_is_role_matched`        |
@@ -133,7 +164,7 @@ Rules:
 - A longer explanation is recommended when behaviour is non‑obvious.
 - All arguments must be documented.
 - Arguments must follow `$1 $2 $3` ordering.
-- Use an em dash (`—`) to describe parameters.
+- Use a dash (-) to describe parameters.
 
 ---
 
@@ -141,12 +172,14 @@ Rules:
 
 ## Argument Handling
 
-Use local variables immediately:
+Check the argument count before assigning required parameters to local
+variables, so the function can return a usage error under `set -u`.
 
 ```
 my_function() {
-    local arg1="$1"
-    local arg2="$2"
+    [[ "$#" -eq 2 ]] || return 2
+    local -r arg1="${1}"
+    local -r arg2="${2}"
 }
 ```
 
@@ -154,13 +187,15 @@ Never access positional parameters deep inside the function body.
 
 ## Return Codes
 
+Use `return` in reusable functions so the caller can handle the status.
+
 Use standard semantics:
 
-| Code | Meaning |
-|-----|--------|
-| 0 | Success |
-| 1 | General failure |
-| 2 | Invalid arguments |
+| Code | Meaning           |
+|------|-------------------|
+| 0    | Success           |
+| 1    | General failure   |
+| 2    | Invalid arguments |
 
 Example:
 
@@ -174,15 +209,79 @@ Example:
 - Use `local` for function variables
 - Avoid unbounded globbing
 - Redirect expected errors to `/dev/null`
-- Use local if a variable no needs to be mutated. Immutable is king.
+- Use `local -r` for a local variable whose value should stay fixed.
+- Declare a local variable separately from command substitution so you can
+  check the assignment's status.
 
 Example:
 
 ```
 local cache_file
-cache_file="$(ls -t "${cache_dir}"/*.json 2>/dev/null | head -n1)"
-readonly cache_file
+cache_file="$(find_newest_cache_file "${cache_dir}")" || return 1
+local -r cache_file
 ```
+
+---
+
+# Multi-line Statement Formatting
+
+When a single statement spans multiple lines, prioritize **readability and clear alignment** over
+line count. Complex expressions should be broken into logical chunks with visible enclosure
+nesting (e.g., `do...done`, `then...fi`, or process substitutions `<(...)`).
+
+## Preferred Style: Clear Alignment and Enclosure
+
+Multi-line loops and conditionals should use clear indentation and alignment to show the
+structure. The opening and closing keywords are visually paired.
+
+Check the command that produces required input before consuming it. A loop
+can succeed even when a command inside process substitution `<(...)` fails.
+This excerpt assumes the function has already bound `TF_OUTPUT_FILE` from
+its arguments.
+
+```bash
+local keys key val
+keys="$(jq -r 'keys[] | select(startswith("ecr_image_"))' "${TF_OUTPUT_FILE}")" || return 1
+while IFS= read -r key; do
+  [[ -n "${key}" ]] || continue
+  val="$(jq -r --arg k "${key}" '.[$k].value // empty' "${TF_OUTPUT_FILE}")" || return 1
+  [[ -n "${val}" ]] || {
+    echo "Error: Terraform output ${key}.value is empty - ECR push may not have completed." >&2
+    return 1
+  }
+done <<< "${keys}"
+```
+
+Key points:
+- The `do...done` pair is visually clear.
+- The `{ ... }` block is indented and its purpose is obvious.
+- The input query succeeds before the loop starts.
+
+## Non-preferred Style: Over-cramped Lines
+
+Avoid pushing multiple statements onto fewer lines just to reduce line count:
+
+```bash
+# AVOID THIS:
+local keys key val
+keys="$(jq -r 'keys[] | select(startswith("ecr_image_"))' "${TF_OUTPUT_FILE}")" || return 1
+while IFS= read -r key; do
+  [[ -n "${key}" ]] || continue
+  val="$(jq -r --arg k "${key}" '.[$k].value // empty' "${TF_OUTPUT_FILE}")" || return 1
+  [[ -n "${val}" ]] || { echo "Error: Terraform output ${key}.value is empty - ECR push may not have completed." >&2; return 1; }
+done <<< "${keys}"
+```
+
+Problems with over-cramped style:
+- The `||` handler is buried on a single line, making it hard to spot error handling.
+- Readability suffers when multiple logical steps are squeezed together.
+- The error message becomes part of an unclear chain.
+
+## Rule of Thumb
+
+If a statement is long enough that it requires a backslash continuation or spans multiple logical
+operations, use natural line breaks with clear indentation. Developers should be able to scan
+code vertically and understand the control flow at a glance.
 
 ---
 
@@ -235,7 +334,6 @@ source "$(dirname "$0")/_aws_session_utility.sh"
 ```
 
 ---
-
 # Summary
 
 All Bash utilities must:
@@ -245,4 +343,3 @@ All Bash utilities must:
 - accept configuration via arguments
 - avoid global side effects
 - use clear exit codes
-

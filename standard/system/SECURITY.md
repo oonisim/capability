@@ -132,3 +132,70 @@ keys, DES, XOR, or custom encryption to claim memory protection. Reduce risk by
 containing the exchange, minimizing lifetime, preventing propagation and
 logging, restricting process inspection/core dumps, and preferring workload
 identity or mutual TLS when the external system supports it.
+
+## Verify sensitive-data handling with dummy values
+
+Before real credentials or session material enter a workflow, test
+with dummy values. Include the credential and session fields handled
+by the workflow, such as authorization codes and OAuth state in a
+sign-in callback. Repeat the test whenever the workflow changes how it
+produces, stores, or delivers logs, output, or files.
+
+1. Use a unique, searchable dummy for each field. Match the real
+   value's format and send it through the same input path and effective
+   configuration. Exercise the normal path and applicable error and
+   recovery paths.
+2. Check the actual logs, stdout, stderr, and files. Include audit logs,
+   other shipped logs, and generated, temporary, or state files where
+   applicable. Confirm the test reached each output boundary before
+   treating an absent dummy value as a pass.
+3. If a dummy appears outside its authorised destination, block real
+   use until the leak is fixed and the test passes. Record the paths
+   exercised, destinations checked, and result.
+
+Ask the security owner for explicit approval each time an exception
+is needed. Record the approved scope for that instance.
+
+* [OWASP logging and sensitive fields](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html#data-to-exclude)
+* [OpenTelemetry data minimisation](https://opentelemetry.io/docs/security/handling-sensitive-data/#data-minimization)
+* [OpenTelemetry URL field redaction](https://opentelemetry.io/docs/specs/semconv/url/#sensitive-information)
+* [Google Apigee field masking](https://docs.cloud.google.com/apigee/docs/api-platform/security/data-masking)
+* [GitHub Actions redaction limits](https://docs.github.com/en/actions/reference/security/secure-use#use-secrets-for-sensitive-information)
+* [AWS CloudTrail event fields](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html)
+* [AWS CloudWatch log masking](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/mask-sensitive-log-data.html)
+
+# Leak Prevention
+
+Code must send sensitive values only to recipients authorised to receive them.
+Keep them out of console output, logs, errors, traces, reports and artifacts on
+success, failure and retry. Before formatting or exporting an event, select
+safe fields such as its name, outcome and an opaque correlation ID.
+
+| Category | Examples to exclude from output |
+| --- | --- |
+| Credentials and session data | Passwords, private keys, API keys, access and refresh tokens, identity tokens, session cookies and credential-bearing headers or URLs. |
+| Personal information (PII) | Names, email addresses, government identifiers, health records and combinations of fields that identify a person. |
+| Account and financial information | Private user, tenant or customer account identifiers, bank account numbers and payment card data. |
+| Confidential system or business data | Connection strings, private infrastructure identifiers, restricted records and request or response bodies that contain them. |
+
+Use these categories when selecting output fields. If a field’s sensitivity
+is unclear, omit it until its data owner confirms what may be disclosed.
+[OWASP logging exclusions](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html#data-to-exclude) · [NIST guidance on identifying PII](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-122.pdf)
+
+- **Prevent disclosure at the source.** Give credentials only to the process
+  that needs them, through a protected input channel. Keep them out of command
+  arguments, shell tracing, debug output, command history and container build
+  layers. Remove required temporary files on success and error.
+  [CWE-214](https://cwe.mitre.org/data/definitions/214.html) · [OpenTelemetry data minimisation](https://opentelemetry.io/docs/security/handling-sensitive-data/#data-minimization)
+- **Scan code and outputs proactively.** Scan source and configuration changes
+  in CI. Check pipeline and service logs, infrastructure plans and state,
+  automation output, temporary files, caches, artifacts and images. Include
+  application logs, audit trails, telemetry and their exported or archived
+  copies. Recheck when output paths change and periodically within retention.
+- **Verify and respond.** Exercise the [dummy-value checks](#verify-sensitive-data-handling-with-dummy-values)
+  before inspecting restricted evidence. Use approved read-only access.
+  Record locations, time windows, counts and gaps. Never copy matched values or
+  fragments into scan output. On confirmed disclosure, restrict access, notify
+  the responsible owner, revoke or rotate affected credentials where applicable,
+  and verify the fix across affected copies.
+  [OWASP secrets management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)

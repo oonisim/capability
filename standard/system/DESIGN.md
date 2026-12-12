@@ -317,7 +317,7 @@ Boundary-leak check:
 - Aligns with doc/standards/system/DESIGN.md:39.
 - The new module owns one concern: schema-valid-but-not-renderable coverage.
 - It imports schema models, but schema modules do not import it.
-- It does not render Rules, mutate AST, call parser, or own schema validity.
+- It does not render Scribe, mutate AST, call parser, or own schema validity.
 - No new boundary leak introduced.
 ```
 
@@ -611,17 +611,17 @@ or service locator.
 Good design makes dependencies visible in the structure of the code:
 
 ```python
-class RecordProcessor:
-    def __init__(self, repository: RecordRepository) -> None:
+class CourseProcessor:
+    def __init__(self, repository: CourseRepository) -> None:
         self._repository = repository
 ```
 
 Poor design hides dependencies inside the implementation:
 
 ```python
-class RecordProcessor:
+class CourseProcessor:
     def process(self) -> None:
-        repository = lookup("record-repository")
+        repository = lookup("course-repository")
 ```
 
 The first shape tells reviewers, tests, static analysis, and callers what the
@@ -720,6 +720,7 @@ Rules:
 - Convert raw values into typed, validated configuration before use.
 - Fail fast when required configuration is missing or malformed.
 - Keep a single owner for each configuration value.
+- Use one configuration manager at the entry point to read source files and inject the required values or a generated file into consumers.
 - Do not log secrets or broad config objects that may contain secrets.
 
 The goal is not to eliminate environment variables. The goal is to prevent
@@ -1054,7 +1055,7 @@ that must not be crossed.
 
 Leakage cause architecture collapse. Leaks are:
 
-- Knowledge 
+- Knowledge
 - Concern to address
 - Responsibility
 
@@ -1073,7 +1074,7 @@ How to connect and technical details should not be the concerns. Handling them a
 the boundaries.
 
 
-## Optimal 
+## Optimal
 
 O(n) or at most O(n * log(n)) is enforced. Finding violation later will cost a lot.
 
@@ -1104,7 +1105,7 @@ Clear-cut Boundary drives correct steps -> Decomposition, Device and Concur modu
 
 You should leverage the distinct purposes of health probes to manage the complexity:
 * Startup: Use this for the initial stagger. It prevents the container from being killed while workers are sequentially spinning up and performing initial LLM/VDB connectivity checks.
-* Liveness: Check process presence. Use a shell-based aggregator like the healthcheck.sh example (checking pgrep or a supervisor's status command). 
+* Liveness: Check process presence. Use a shell-based aggregator like the healthcheck.sh example (checking pgrep or a supervisor's status command).
 * Readiness: Check functional health. It verifies not just that the processes are running, but that they are responsive and able to fulfill the contract.
 
 The "Best Practice" extension is to bubble those internal status signals up to the supervisor.
@@ -1129,11 +1130,11 @@ Estimate of footprints -> Capacity Planning -> Non-Functional Requirement covera
 
 ## Reduce Review Fix Cycles
 
-Ask: list all the decision choices and ambiguities with 
-* pros and cons, 
+Ask: list all the decision choices and ambiguities with
+* pros and cons,
 * effort required
 
-Prefer to 
+Prefer to
 * simplicity
 * maintainability
 * future-proof
@@ -1143,11 +1144,11 @@ Prefer to
 Ambiguity, Choices, Opinions, and No decisions.
 How to solve:
 
-Ask the questions to narrow down, 
-reveal the evil cycle, 
-overengineering 
-- is it fit for purpose? 
-- without it, what is the consequence? 
+Ask the questions to narrow down,
+reveal the evil cycle,
+overengineering
+- is it fit for purpose?
+- without it, what is the consequence?
 - Cause Technical debts
 - Damage future-proof?
 - ROI? (effort required and benefit achieved)
@@ -1157,8 +1158,8 @@ overengineering
 * Decide, Try, Fail fast, learn fast, and move on <- Just do it instead of for-ever contemplating
 * Reduce, Remove, Resize
 
-However, handle the issues at the right timing. 
-Technical debts and future complexity will just grow if not addressed now, then handle it now. 
+However, handle the issues at the right timing.
+Technical debts and future complexity will just grow if not addressed now, then handle it now.
 
 * Shift Left
 * Front Loading

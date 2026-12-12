@@ -1,7 +1,5 @@
 # LLM Prompt Contract Standard
 
-Project names, paths, and identifiers in the examples are anonymised.
-
 This standard defines what a production LLM prompt contract must do. A prompt is
 not a bag of hints. It is an interface contract between source evidence, the
 model, validators, and downstream code.
