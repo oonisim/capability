@@ -70,7 +70,7 @@ exposing permanent credentials or secret-management technology to users.
 ### Session acquisition is privileged composition
 
 Acquiring or renewing a session is a security authority distinct from using an
-already issued session. Apply the dependency-injection rule from `DESIGN.md`:
+already issued session. Apply the dependency-injection rule from [DESIGN.md](../system/DESIGN.md):
 
 ```text
 executable composition root
