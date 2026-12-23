@@ -28,9 +28,14 @@ composable, testable, and safe to reuse across scripts.
     main "$@"
     ```
 
-2.  **Coherent**
-    - Over 25 uncommented lines can signal unfocused logic.
-    - Extract each distinct responsibility into its own function of 25 lines or fewer.
+2. **Keep each file easy to follow**
+    - Give each file one job. Keep each function to 25 lines of code or fewer.
+    - Keep every Bash file, including tests, **under 1,000 lines**.
+      Count all lines, including comments and blank lines.
+    - At about 20 functions, check whether the file still has one job.
+      Split it sooner if it becomes hard to follow.
+    - Keep related functions together. Move a separate job into its own
+      script or library with a matching test file. Keep useful comments and spacing.
 
 3. **Informative**
     - Have block/function comments what they do clearly but succinct.

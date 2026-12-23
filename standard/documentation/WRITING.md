@@ -8,7 +8,9 @@ Condense (think harder here) the idea.
 2. Think deep the communication structure to convey the root idea/concept/mechanism.
 3. Organize the communication structure into the writing format.
 
-# Orthogonality
+# Goal Oriented and Orthogonal
+
+Set the single goal for the audience. Contents must lead to the single goal.
 
 Each document serves a distinct purpose with non-overlapping responsibilities.
 
@@ -304,7 +306,7 @@ Shell Scripting
 Namespace
 
 Objective
-Avoid function name conflicts when smst-tool is sourced into other repositories.
+Avoid function name conflicts when shared-tool is sourced into other repositories.
 
 Policy
 Sourceable shell modules must use the namespace
@@ -319,10 +321,10 @@ Shell functions share a single global namespace when scripts are sourced.
 Failure Mode
 Without deterministic naming, functions from different modules can override each other when multiple files are sourced in the same shell process.
 
-This commonly occurs because smst-tool is reused across repositories, often as a git submodule.
+This commonly occurs because shared-tool is reused across repositories, often as a git submodule.
 
 Scope
-smst-tool contains two types of shell scripts:
+shared-tool contains two types of shell scripts:
 
 scripts executed directly
 scripts sourced as reusable modules
@@ -346,7 +348,7 @@ _aws_s3_download
 _aws_s3_sync_bucket
 
 Result
-smst-tool can be safely sourced by any repository without introducing function name conflicts.
+shared-tool can be safely sourced by any repository without introducing function name conflicts.
 ```
 
 Structure Explanation

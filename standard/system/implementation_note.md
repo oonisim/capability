@@ -91,3 +91,32 @@ Verify the solution is what Ken would do. If not, think harder and deeper.
 complexity is evil.
 do not be too strict, which has been the cause of false validation and damages.
 
+---
+
+# Prevent False Validation
+
+Do not reject valid data merely because the current implementation cannot process it.
+Overly strict validation can trigger unnecessary retries and damage previously correct
+results. Verify the actual source contract and neighbouring valid cases before
+adding strict rejection rules. Keep source comparison and downstream verification
+as independent safeguards; do not resolve uncertainty by inventing a rule.
+
+# Review
+
+Request review at each implementation slice, using the applicable standards:
+
+- [System Design](DESIGN.md)
+- [Ken Thompson Approach](ken_thompson.md)
+- [Python Implementation](../code/python/STANDARD.md)
+- [Testing](../test/STANDARD.md)
+
+A review must be fact-based. Inspect the actual authoritative source, implementation,
+execution evidence and failure mechanism. Verify the proposed change will solve
+the problem without crossing responsibility boundaries.
+
+# Security
+
+Test with dummy values before using real credentials or session material and whenever
+the workflow changes where or how it writes logs, stdout, stderr or files.
+
+See [Security Standard](SECURITY.md#verify-sensitive-data-handling-with-dummy-values).

@@ -152,6 +152,32 @@ the available correlation identifier, invoking principal or service identity
 when known, owning component, operation name, outcome, duration when applicable,
 and sanitized error category for failures.
 
+### Traceability
+
+Every execution must have one globally unique `request_id` identifying the entire
+round trip, even across processes, containers, queues and subsystems. An execution
+thread is the sequence of related operations serving one request; it may span
+workers and branch into parallel work.
+
+1. **Start once.** Assign the ID at the origin. Independent executions get fresh
+   IDs, even within the same session.
+2. **Propagate unchanged.** Carry the ID across calls, messages, retries and
+   replies. Bind it before the first log and clear it on every exit.
+3. **Preserve lineage.** Record the ID on execution logs, audit events and results.
+   Keep job, worker and attempt IDs in separate fields. Child operations retain
+   the parent relationship and the original request ID.
+4. **Verify the round trip.** Filter by one ID across systems to see handoffs,
+   related event order and the final outcome, including rejection, failure or
+   cancellation. Interleave two requests and verify their traces do not mix.
+
+A shared identifier groups the evidence. Event sequences and parent relationships
+show causation; timestamps alone cannot distinguish concurrent requests.
+
+For new or changed failure diagnostics at `WARNING` or `ERROR`, explain their
+impact. Include a verified cause and fix when available. Otherwise convey
+uncertainty and evidence-supported diagnostic hints; never present an unverified
+fix as established.
+
 Logging levels must match operational meaning:
 
 - `DEBUG`: detailed progress useful for debugging a single request path.
@@ -965,6 +991,9 @@ merge approval.
 16. Does each boundary-owning module docstring state its rationale,
     responsibility, protected boundary, allowed dependencies, forbidden
     dependencies, and call/data flow?
+
+17. Can an operator [trace one execution](#traceability) through every subsystem
+    by filtering on one `request_id`?
 
 ## Refactoring Rule
 
