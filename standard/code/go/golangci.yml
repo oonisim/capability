@@ -1,0 +1,95 @@
+# Lint rules for STANDARD.md in this directory. Copy to .golangci.yml.
+# Section numbers refer to STANDARD.md.
+version: "2"
+
+linters:
+  default: standard # errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    - bodyclose
+    - containedctx # 12: no context stored in a struct
+    - contextcheck # 12
+    - errorlint # 11: detect direct comparisons and type assertions on errors
+    - exhaustive # 10: every constant handled
+    - forbidigo # 2: lookups stay in the composition root
+    - funlen # 5
+    - gochecknoglobals # 2
+    - gochecknoinits # 2
+    - gosec
+    - misspell
+    - nolintlint # suppressions name a linter and a reason
+    - revive # 3, 4, 5, 6
+    - sloglint # 13
+  settings:
+    exhaustive:
+      # A default that rejects unknown values does not excuse a missing case.
+      default-case-required: true
+      default-signifies-exhaustive: false
+    forbidigo:
+      # Match the package and receiver type even when the import has another name.
+      analyze-types: true
+      forbid:
+        - pattern: ^os\.(Getenv|LookupEnv|Environ|ExpandEnv)$
+          msg: read the environment only in cmd/<name> (section 2)
+        - pattern: ^(os\.Exit|log\.(Logger\.)?Fatal(f|ln)?)$
+          msg: only main may exit (section 5)
+        - pattern: ^time\.Sleep$
+          msg: do not synchronise by sleeping (section 12)
+        - pattern: ^slog\.Logger\.WithGroup$
+          msg: use slog.Group to keep request_id at the top level (section 13)
+        - pattern: ^(fmt\.Print(|f|ln)|print|println)$
+          msg: log with slog or write to an injected io.Writer (section 13)
+    funlen:
+      lines: 25
+      statements: -1
+      ignore-comments: true
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+    revive:
+      rules:
+        - name: blank-imports
+        - name: context-as-argument
+        - name: deep-exit # check exits in command helpers as well
+        - name: dot-imports
+        - name: error-naming
+        - name: error-return
+        - name: error-strings
+        - name: exported
+        - name: file-length-limit
+          arguments: [{max: 999}] # section 6 requires fewer than 1,000 lines
+        - name: filename-format
+          arguments: ['^[a-z][a-z0-9]*(_[a-z0-9]+)*\.go$']
+        - name: indent-error-flow
+        - name: max-control-nesting
+          arguments: [3]
+        - name: package-comments
+        - name: receiver-naming
+        - name: var-naming
+    sloglint:
+      no-global: all
+      context: scope # use the Context methods when a context is available
+      static-msg: true
+      key-naming-case: snake
+  exclusions:
+    rules:
+      # Only the command package itself may read settings and exit in main.
+      - path: ^cmd/[^/]+/[^/]+\.go$
+        linters: [forbidigo]
+        text: '\(section (2|5)\)'
+      - path: _test\.go$
+        linters: [funlen, gochecknoglobals]
+      # Review that tests sleep only to advance simulated time in testing/synctest.
+      - path: _test\.go$
+        linters: [forbidigo]
+        text: section 12
+
+issues:
+  # Report everything: the defaults hide repeated issues and all but one per line.
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  uniq-by-line: false
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
